@@ -19,7 +19,9 @@ lint:
 # Dependency advisories. Needs the network (the advisory database), so it is its own
 # command and its own non-required CI job, never mixed into lint/format.
 audit:
-	cargo audit --deny warnings
+	# Vulnerabilities deny (exit 1). Unmaintained/yanked advisories stay informational:
+	# they have no fix to apply, and a gate that cannot be satisfied blocks forever.
+	cargo audit
 
 test:
 	cargo test --locked
