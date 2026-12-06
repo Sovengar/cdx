@@ -64,7 +64,13 @@ pub fn git_info(dir: &Path) -> Option<GitInfo> {
     let top = String::from_utf8_lossy(&toplevel.stdout).trim().to_string();
 
     let branch = std::process::Command::new("git")
-        .args(["-C", &dir.to_string_lossy(), "rev-parse", "--abbrev-ref", "HEAD"])
+        .args([
+            "-C",
+            &dir.to_string_lossy(),
+            "rev-parse",
+            "--abbrev-ref",
+            "HEAD",
+        ])
         .output()
         .ok()
         .and_then(|o| {
@@ -105,11 +111,7 @@ pub fn git_info_lines(dir: &Path, home: Option<&Path>) -> Vec<Line<'static>> {
         )));
         if let Some(b) = info.branch {
             lines.push(Line::from(Span::styled(
-                format!(
-                    "  {} ({})",
-                    b,
-                    if info.dirty { "dirty" } else { "clean" }
-                ),
+                format!("  {} ({})", b, if info.dirty { "dirty" } else { "clean" }),
                 if info.dirty {
                     Style::default().fg(Color::LightRed)
                 } else {

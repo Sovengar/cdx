@@ -76,12 +76,7 @@ fn fallback_read_dir(path: &Path) -> Vec<Line<'static>> {
 
 pub fn preview_file(path: &Path) -> Text<'static> {
     if let Ok(out) = std::process::Command::new("bat")
-        .args([
-            "--color=always",
-            "--line-range",
-            ":50",
-            "--paging=never",
-        ])
+        .args(["--color=always", "--line-range", ":50", "--paging=never"])
         .arg(path)
         .output()
     {
@@ -95,7 +90,12 @@ pub fn preview_file(path: &Path) -> Text<'static> {
             let lines: Vec<Line<'static>> = content
                 .lines()
                 .take(50)
-                .map(|l| Line::from(Span::styled(l.to_string(), Style::default().fg(Color::White))))
+                .map(|l| {
+                    Line::from(Span::styled(
+                        l.to_string(),
+                        Style::default().fg(Color::White),
+                    ))
+                })
                 .collect();
             Text::from(lines)
         }

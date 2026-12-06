@@ -63,7 +63,8 @@ pub fn run(initial_query: Option<String>) -> anyhow::Result<Option<PathBuf>> {
                         app.preview.text = crate::preview::generate(&app, item);
                         if item.is_dir {
                             let full_path = app.current_dir.join(&item.rel_path);
-                            app.preview.contents = crate::preview::commands::directory_contents(&full_path);
+                            app.preview.contents =
+                                crate::preview::commands::directory_contents(&full_path);
                             app.preview.entries = crate::preview::generate_entries(&app, item);
                         } else {
                             app.preview.contents = Text::default();
@@ -83,9 +84,7 @@ pub fn run(initial_query: Option<String>) -> anyhow::Result<Option<PathBuf>> {
             execute!(stdout(), crossterm::event::DisableMouseCapture)?;
             ratatui::restore();
 
-            let _ = std::process::Command::new(&command)
-                .arg(&path)
-                .status();
+            let _ = std::process::Command::new(&command).arg(&path).status();
 
             terminal = ratatui::init();
             execute!(stdout(), crossterm::event::EnableMouseCapture)?;

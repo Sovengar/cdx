@@ -87,4 +87,3 @@ fn preview_directory(path: &Path, show_dotfiles: bool, show_winhidden: bool) -> 
 
     Text::from(lines)
 }
-

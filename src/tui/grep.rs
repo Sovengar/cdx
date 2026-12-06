@@ -44,12 +44,11 @@ pub fn run_rg_command(
 
     cmd.arg(query).arg(root);
 
-    cmd.output()
-        .unwrap_or_else(|_| std::process::Output {
-            status: std::process::ExitStatus::default(),
-            stdout: Vec::new(),
-            stderr: Vec::new(),
-        })
+    cmd.output().unwrap_or_else(|_| std::process::Output {
+        status: std::process::ExitStatus::default(),
+        stdout: Vec::new(),
+        stderr: Vec::new(),
+    })
 }
 
 pub fn parse_rg_json(stdout: &str) -> Vec<GrepMatch> {
@@ -66,7 +65,12 @@ pub fn parse_rg_json(stdout: &str) -> Vec<GrepMatch> {
             let data = v.get("data")?;
             let file_path = data.get("path")?.get("text")?.as_str()?.to_string();
             let line_number = data.get("line_number")?.as_u64()? as u32;
-            let match_text = data.get("lines")?.get("text")?.as_str()?.trim_end().to_string();
+            let match_text = data
+                .get("lines")?
+                .get("text")?
+                .as_str()?
+                .trim_end()
+                .to_string();
             Some(GrepMatch {
                 file_path,
                 line_number,
@@ -129,7 +133,10 @@ pub fn execute_search(
     let stdout = String::from_utf8_lossy(&output.stdout);
 
     // Detect if rg supports --json: first non-empty line should start with '{'
-    let is_json = stdout.lines().find(|l| !l.is_empty()).is_some_and(|l| l.starts_with('{'));
+    let is_json = stdout
+        .lines()
+        .find(|l| !l.is_empty())
+        .is_some_and(|l| l.starts_with('{'));
 
     let results = if is_json {
         parse_rg_json(&stdout)
@@ -215,30 +222,29 @@ mod tests {
     #[test]
     fn test_to_dir_entries_relative_path() {
         let root = Path::new("/home/user/project");
-        let matches = vec![
-            GrepMatch {
-                file_path: "src/main.rs".to_string(),
-                line_number: 10,
-                match_text: "fn main()".to_string(),
-            },
-        ];
+        let matches = vec![GrepMatch {
+            file_path: "src/main.rs".to_string(),
+            line_number: 10,
+            match_text: "fn main()".to_string(),
+        }];
         let entries = to_dir_entries(&matches, root);
         assert_eq!(entries.len(), 1);
         assert_eq!(entries[0].display, "src/main.rs:10");
-        assert!(entries[0].full_path.to_string_lossy().contains("src/main.rs"));
+        assert!(entries[0]
+            .full_path
+            .to_string_lossy()
+            .contains("src/main.rs"));
         assert!(!entries[0].is_dir);
     }
 
     #[test]
     fn test_to_dir_entries_absolute_path() {
         let root = Path::new("/home/user/project");
-        let matches = vec![
-            GrepMatch {
-                file_path: "/home/user/project/lib.rs".to_string(),
-                line_number: 5,
-                match_text: "code".to_string(),
-            },
-        ];
+        let matches = vec![GrepMatch {
+            file_path: "/home/user/project/lib.rs".to_string(),
+            line_number: 5,
+            match_text: "code".to_string(),
+        }];
         let entries = to_dir_entries(&matches, root);
         assert_eq!(entries[0].display, "lib.rs:5");
     }

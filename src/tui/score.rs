@@ -41,7 +41,10 @@ mod tests {
     }
 
     fn setup() -> (Matcher, Vec<char>) {
-        (Matcher::new(MatcherConfig::DEFAULT.match_paths()), Vec::new())
+        (
+            Matcher::new(MatcherConfig::DEFAULT.match_paths()),
+            Vec::new(),
+        )
     }
 
     #[test]
@@ -54,7 +57,10 @@ mod tests {
         ];
         let scored = score_items("project", &items, &mut matcher, &mut scratch);
         assert_eq!(scored.len(), 3, "all three should match");
-        let exact_idx = scored.iter().position(|(i, _)| items[*i].display == "project").unwrap();
+        let exact_idx = scored
+            .iter()
+            .position(|(i, _)| items[*i].display == "project")
+            .unwrap();
         assert!(exact_idx <= 1, "exact match should be in top 2 positions");
     }
 
@@ -101,11 +107,7 @@ mod tests {
     #[test]
     fn test_score_returns_original_indices() {
         let (mut matcher, mut scratch) = setup();
-        let items = vec![
-            make_item("alpha"),
-            make_item("beta"),
-            make_item("gamma"),
-        ];
+        let items = vec![make_item("alpha"), make_item("beta"), make_item("gamma")];
         let scored = score_items("a", &items, &mut matcher, &mut scratch);
         let indices: Vec<usize> = scored.iter().map(|(i, _)| *i).collect();
         assert!(indices.contains(&0), "alpha (index 0) should match");

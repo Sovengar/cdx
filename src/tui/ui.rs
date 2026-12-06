@@ -5,8 +5,8 @@ use ratatui::widgets::{Block, BorderType, Borders, Clear, List, ListItem, Paragr
 use ratatui::Frame;
 
 use super::app::{App, Focus, Mode, Popup};
-use crate::ui::icons::{icon_for_item, style_for_item};
 use crate::preview::git;
+use crate::ui::icons::{icon_for_item, style_for_item};
 
 const SPINNER: &[&str] = &["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 
@@ -34,8 +34,15 @@ pub fn render(frame: &mut Frame, app: &mut App) {
         let block = Block::default()
             .borders(Borders::ALL)
             .border_type(BorderType::Rounded)
-            .border_style(Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD))
-            .title(Line::from(Span::styled(" CDX ", Style::default().add_modifier(Modifier::BOLD))))
+            .border_style(
+                Style::default()
+                    .fg(Color::Cyan)
+                    .add_modifier(Modifier::BOLD),
+            )
+            .title(Line::from(Span::styled(
+                " CDX ",
+                Style::default().add_modifier(Modifier::BOLD),
+            )))
             .title_alignment(Alignment::Center);
 
         frame.render_widget(block.clone(), popup);
@@ -47,7 +54,8 @@ pub fn render(frame: &mut Frame, app: &mut App) {
     };
 
     render_status(frame, outer[0], app);
-    let input_cols = Layout::horizontal([Constraint::Percentage(50), Constraint::Percentage(50)]).split(outer[1]);
+    let input_cols = Layout::horizontal([Constraint::Percentage(50), Constraint::Percentage(50)])
+        .split(outer[1]);
     render_input(frame, input_cols[0], app);
     render_info(frame, input_cols[1], app);
     render_list(frame, main[0], app);
@@ -72,11 +80,8 @@ fn layout_inner(area: Rect) -> ([Rect; 4], [Rect; 2]) {
     ])
     .split(area);
 
-    let cols = Layout::horizontal([
-        Constraint::Percentage(50),
-        Constraint::Percentage(50),
-    ])
-    .split(rows[2]);
+    let cols =
+        Layout::horizontal([Constraint::Percentage(50), Constraint::Percentage(50)]).split(rows[2]);
 
     let outer: [Rect; 4] = [rows[0], rows[1], rows[2], rows[3]];
     let main: [Rect; 2] = [cols[0], cols[1]];
@@ -102,7 +107,11 @@ fn render_list(frame: &mut Frame, area: Rect, app: &mut App) {
         .title(
             Line::from(Span::styled(
                 format!(" {}/{} ", app.filtered_indices.len(), app.items.len()),
-                Style::default().fg(if app.focus == Focus::List { Color::Rgb(180, 100, 255) } else { Color::Cyan }),
+                Style::default().fg(if app.focus == Focus::List {
+                    Color::Rgb(180, 100, 255)
+                } else {
+                    Color::Cyan
+                }),
             ))
             .right_aligned(),
         );
@@ -153,10 +162,7 @@ fn render_list(frame: &mut Frame, area: Rect, app: &mut App) {
             }
             t
         };
-        frame.render_widget(
-            Paragraph::new(eza_text),
-            chunks[2],
-        );
+        frame.render_widget(Paragraph::new(eza_text), chunks[2]);
     } else {
         frame.render_widget(block, area);
         frame.render_stateful_widget(list, inner, &mut app.list_state);
@@ -190,7 +196,11 @@ fn render_header(frame: &mut Frame, area: Rect, app: &mut App) {
     let block = Block::default()
         .borders(Borders::ALL)
         .border_type(BorderType::Thick)
-        .border_style(Style::default().fg(header_fg()).add_modifier(Modifier::BOLD))
+        .border_style(
+            Style::default()
+                .fg(header_fg())
+                .add_modifier(Modifier::BOLD),
+        )
         .title(" Legend ")
         .title_bottom(
             Line::from(Span::styled(
@@ -203,12 +213,17 @@ fn render_header(frame: &mut Frame, area: Rect, app: &mut App) {
     let inner = block.inner(area);
 
     frame.render_widget(block, area);
-    let lines: Vec<Line> = labels.iter().map(|l| {
-        Line::from(Span::styled(
-            format!("  {}", l),
-            Style::default().fg(header_fg()).add_modifier(Modifier::BOLD),
-        ))
-    }).collect();
+    let lines: Vec<Line> = labels
+        .iter()
+        .map(|l| {
+            Line::from(Span::styled(
+                format!("  {}", l),
+                Style::default()
+                    .fg(header_fg())
+                    .add_modifier(Modifier::BOLD),
+            ))
+        })
+        .collect();
     frame.render_widget(Paragraph::new(lines), inner);
 }
 
@@ -224,24 +239,26 @@ fn render_status(frame: &mut Frame, area: Rect, app: &mut App) {
     };
     let dot = if app.show_dotfiles { "✓" } else { "✗" };
 
-    let spinner = if app.search.find_deadline.is_some()
-        || app.search.cancel.is_some()
-        || app.grep_pending
-    {
-        let idx = (app.tick as usize / 3) % SPINNER.len();
-        SPINNER[idx]
-    } else {
-        ""
-    };
+    let spinner =
+        if app.search.find_deadline.is_some() || app.search.cancel.is_some() || app.grep_pending {
+            let idx = (app.tick as usize / 3) % SPINNER.len();
+            SPINNER[idx]
+        } else {
+            ""
+        };
 
     let status_width: u16 = if cfg!(target_os = "windows") { 38 } else { 28 };
-    let cols = Layout::horizontal([Constraint::Fill(1), Constraint::Length(status_width)])
-        .split(area);
+    let cols =
+        Layout::horizontal([Constraint::Fill(1), Constraint::Length(status_width)]).split(area);
 
     let path_block = Block::default()
         .borders(Borders::ALL)
         .border_type(BorderType::Thick)
-        .border_style(Style::default().fg(header_fg()).add_modifier(Modifier::BOLD))
+        .border_style(
+            Style::default()
+                .fg(header_fg())
+                .add_modifier(Modifier::BOLD),
+        )
         .title(" Path ");
 
     let path_inner = path_block.inner(cols[0]);
@@ -260,7 +277,11 @@ fn render_status(frame: &mut Frame, area: Rect, app: &mut App) {
     let status_block = Block::default()
         .borders(Borders::ALL)
         .border_type(BorderType::Thick)
-        .border_style(Style::default().fg(header_fg()).add_modifier(Modifier::BOLD))
+        .border_style(
+            Style::default()
+                .fg(header_fg())
+                .add_modifier(Modifier::BOLD),
+        )
         .title(" Search configuration ");
 
     let status_inner = status_block.inner(cols[1]);
@@ -284,7 +305,11 @@ fn render_input(frame: &mut Frame, area: Rect, app: &mut App) {
     let block = Block::default()
         .borders(Borders::ALL)
         .border_type(BorderType::Thick)
-        .border_style(Style::default().fg(header_fg()).add_modifier(Modifier::BOLD))
+        .border_style(
+            Style::default()
+                .fg(header_fg())
+                .add_modifier(Modifier::BOLD),
+        )
         .title(" \u{1F50D} ");
 
     let inner = block.inner(area);
@@ -306,7 +331,11 @@ fn render_info(frame: &mut Frame, area: Rect, app: &mut App) {
     let block = Block::default()
         .borders(Borders::ALL)
         .border_type(BorderType::Thick)
-        .border_style(Style::default().fg(header_fg()).add_modifier(Modifier::BOLD))
+        .border_style(
+            Style::default()
+                .fg(header_fg())
+                .add_modifier(Modifier::BOLD),
+        )
         .title(" Info ");
     let inner = block.inner(area);
     frame.render_widget(block, area);
@@ -331,7 +360,10 @@ fn render_info(frame: &mut Frame, area: Rect, app: &mut App) {
                         } else {
                             format!("{} B", size)
                         };
-                        lines.push(Line::from(Span::styled(format!(" size: {}", size_str), Style::default().fg(Color::DarkGray))));
+                        lines.push(Line::from(Span::styled(
+                            format!(" size: {}", size_str),
+                            Style::default().fg(Color::DarkGray),
+                        )));
                     }
                     if let Ok(modified) = meta.modified() {
                         if let Ok(elapsed) = modified.elapsed() {
@@ -342,7 +374,10 @@ fn render_info(frame: &mut Frame, area: Rect, app: &mut App) {
                             } else {
                                 format!("{}d ago", elapsed.as_secs() / 86400)
                             };
-                            lines.push(Line::from(Span::styled(format!(" modified: {}", age), Style::default().fg(Color::DarkGray))));
+                            lines.push(Line::from(Span::styled(
+                                format!(" modified: {}", age),
+                                Style::default().fg(Color::DarkGray),
+                            )));
                         }
                     }
                 }
@@ -395,11 +430,17 @@ fn render_preview(frame: &mut Frame, area: Rect, app: &mut App) {
 
             if entry.line_index < text.lines.len() {
                 let line = &text.lines[entry.line_index];
-                let mut spans: Vec<Span> = line.spans.iter().map(|s| {
-                    Span::styled(s.content.clone(), s.style.add_modifier(Modifier::REVERSED))
-                }).collect();
+                let mut spans: Vec<Span> = line
+                    .spans
+                    .iter()
+                    .map(|s| {
+                        Span::styled(s.content.clone(), s.style.add_modifier(Modifier::REVERSED))
+                    })
+                    .collect();
                 if let Some(last) = spans.last_mut() {
-                    last.content.to_mut().push_str(&" ".repeat(inner.width as usize));
+                    last.content
+                        .to_mut()
+                        .push_str(&" ".repeat(inner.width as usize));
                 }
                 text.lines[entry.line_index] = Line::from(spans);
             }
@@ -440,21 +481,35 @@ fn render_tool_selector(frame: &mut Frame, area: Rect, app: &App) {
     let block = Block::default()
         .borders(Borders::ALL)
         .border_type(BorderType::Rounded)
-        .border_style(Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD))
-        .title(Line::from(Span::styled(" Open with ", Style::default().add_modifier(Modifier::BOLD))))
+        .border_style(
+            Style::default()
+                .fg(Color::Cyan)
+                .add_modifier(Modifier::BOLD),
+        )
+        .title(Line::from(Span::styled(
+            " Open with ",
+            Style::default().add_modifier(Modifier::BOLD),
+        )))
         .title_alignment(Alignment::Center);
 
     let inner = block.inner(popup);
     frame.render_widget(block, popup);
 
-    let items: Vec<ListItem> = tools.iter().enumerate().map(|(i, tool)| {
-        let style = if i == app.popup_index {
-            Style::default().fg(Color::Black).bg(Color::Cyan).add_modifier(Modifier::BOLD)
-        } else {
-            Style::default().fg(Color::White)
-        };
-        ListItem::new(format!("  {}", tool.name)).style(style)
-    }).collect();
+    let items: Vec<ListItem> = tools
+        .iter()
+        .enumerate()
+        .map(|(i, tool)| {
+            let style = if i == app.popup_index {
+                Style::default()
+                    .fg(Color::Black)
+                    .bg(Color::Cyan)
+                    .add_modifier(Modifier::BOLD)
+            } else {
+                Style::default().fg(Color::White)
+            };
+            ListItem::new(format!("  {}", tool.name)).style(style)
+        })
+        .collect();
 
     let list = List::new(items);
     frame.render_widget(list, inner);

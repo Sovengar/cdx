@@ -1,6 +1,6 @@
 use std::collections::HashSet;
-use std::path::PathBuf;
 use std::io::Write;
+use std::path::PathBuf;
 
 use crate::config;
 
@@ -11,7 +11,8 @@ pub fn global_search(query: &str) -> anyhow::Result<()> {
     }
 
     let home = dirs::home_dir().ok_or_else(|| anyhow::anyhow!("HOME not set"))?;
-    let priority_roots: Vec<PathBuf> = config::get().priority_roots
+    let priority_roots: Vec<PathBuf> = config::get()
+        .priority_roots
         .iter()
         .map(|r| home.join(r))
         .filter(|p| p.exists())
@@ -36,7 +37,11 @@ pub fn global_search(query: &str) -> anyhow::Result<()> {
     present_results(&all, query)
 }
 
-fn search_content(query: &str, priority: &[PathBuf], home: &PathBuf) -> anyhow::Result<Vec<String>> {
+fn search_content(
+    query: &str,
+    priority: &[PathBuf],
+    home: &PathBuf,
+) -> anyhow::Result<Vec<String>> {
     let mut results = Vec::new();
 
     for root in priority {
@@ -58,7 +63,10 @@ fn search_content(query: &str, priority: &[PathBuf], home: &PathBuf) -> anyhow::
     let mut cmd = std::process::Command::new("rg");
     cmd.args(["--files-with-matches", "--smart-case", "--hidden"]);
     cmd.args(build_exclude_args());
-    cmd.args(["--max-depth", &config::get().max_secondary_depth.to_string()]);
+    cmd.args([
+        "--max-depth",
+        &config::get().max_secondary_depth.to_string(),
+    ]);
     cmd.arg(query).arg(home);
 
     if let Ok(out) = cmd.output() {
@@ -75,7 +83,11 @@ fn search_content(query: &str, priority: &[PathBuf], home: &PathBuf) -> anyhow::
     Ok(results)
 }
 
-fn search_filenames(query: &str, priority: &[PathBuf], home: &PathBuf) -> anyhow::Result<Vec<String>> {
+fn search_filenames(
+    query: &str,
+    priority: &[PathBuf],
+    home: &PathBuf,
+) -> anyhow::Result<Vec<String>> {
     let mut results = Vec::new();
 
     for root in priority {
@@ -122,15 +134,29 @@ fn search_filenames(query: &str, priority: &[PathBuf], home: &PathBuf) -> anyhow
     Ok(results)
 }
 
-fn search_dirnames(query: &str, priority: &[PathBuf], home: &PathBuf) -> anyhow::Result<Vec<String>> {
+fn search_dirnames(
+    query: &str,
+    priority: &[PathBuf],
+    home: &PathBuf,
+) -> anyhow::Result<Vec<String>> {
     let mut results = Vec::new();
     let query_lower = query.to_lowercase();
 
     for root in priority {
-        collect_matching_dirs(root, &query_lower, config::get().max_priority_depth, &mut results);
+        collect_matching_dirs(
+            root,
+            &query_lower,
+            config::get().max_priority_depth,
+            &mut results,
+        );
     }
 
-    collect_matching_dirs(home, &query_lower, config::get().max_secondary_depth, &mut results);
+    collect_matching_dirs(
+        home,
+        &query_lower,
+        config::get().max_secondary_depth,
+        &mut results,
+    );
 
     results.retain(|r| {
         let path = PathBuf::from(r);
@@ -147,10 +173,9 @@ fn collect_matching_dirs(root: &PathBuf, query: &str, max_depth: usize, results:
     builder.require_git(false);
     builder.filter_entry(|entry| {
         let name = entry.file_name().to_string_lossy();
-        if config::get().exclude_dirs.contains(&name.as_ref()) {
-            return false;
-        }
-        true
+        // Negated and single-expression: an if/return-bool followed by `true` is
+        // `needless_bool`, which the -D warnings clippy gate rejects.
+        !config::get().exclude_dirs.contains(&name.as_ref())
     });
 
     for entry in builder.build().flatten() {

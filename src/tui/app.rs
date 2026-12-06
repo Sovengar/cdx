@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-use nucleo_matcher::{Matcher, Config};
+use nucleo_matcher::{Config, Matcher};
 use ratatui::widgets::ListState;
 
 use crate::config;
@@ -98,9 +98,8 @@ impl App {
 
         let mut search = SearchState::new(cfg.find_debounce_ms);
         if !query.is_empty() {
-            search.find_deadline = Some(
-                Instant::now() + Duration::from_millis(cfg.find_debounce_ms),
-            );
+            search.find_deadline =
+                Some(Instant::now() + Duration::from_millis(cfg.find_debounce_ms));
         }
 
         Ok(Self {
@@ -165,11 +164,8 @@ impl App {
     }
 
     fn load_find_items(&mut self) {
-        let walker_items = crate::walker::list_dirs(
-            &self.current_dir,
-            self.show_dotfiles,
-            self.show_winhidden,
-        );
+        let walker_items =
+            crate::walker::list_dirs(&self.current_dir, self.show_dotfiles, self.show_winhidden);
         self.items = if self.zoxide_initial_visible {
             self.zoxide_initial_visible = false;
             zoxide::merge::merge_with_dirs(
@@ -242,7 +238,12 @@ impl App {
         }
 
         // Search mode: score current items
-        let scored = score::score_items(&self.query, &self.items, &mut self.matcher, &mut self.scratch);
+        let scored = score::score_items(
+            &self.query,
+            &self.items,
+            &mut self.matcher,
+            &mut self.scratch,
+        );
         self.filtered_indices = scored.into_iter().map(|(i, _)| i).collect();
 
         if !self.filtered_indices.is_empty() {
@@ -251,7 +252,12 @@ impl App {
     }
 
     fn filter_find_cache(&mut self) {
-        let mut scored = score::score_items(&self.query, &self.search.find_cache, &mut self.matcher, &mut self.scratch);
+        let mut scored = score::score_items(
+            &self.query,
+            &self.search.find_cache,
+            &mut self.matcher,
+            &mut self.scratch,
+        );
         scored.truncate(200);
 
         let top_indices: Vec<usize> = scored.into_iter().map(|(i, _)| i).collect();
@@ -415,12 +421,8 @@ impl App {
         }
 
         let root = self.grep_search_root.clone();
-        let (results, items) = grep::execute_search(
-            &self.query,
-            &root,
-            self.show_winhidden,
-            self.show_dotfiles,
-        );
+        let (results, items) =
+            grep::execute_search(&self.query, &root, self.show_winhidden, self.show_dotfiles);
 
         self.grep_results = results;
         self.items = items;
@@ -443,7 +445,8 @@ mod tests {
     use std::sync::Arc;
 
     fn setup_test_dir(name: &str) -> PathBuf {
-        let root = std::env::temp_dir().join(format!("cdx-app-test-{}-{}", name, std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("cdx-app-test-{}-{}", name, std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).unwrap();
         root
@@ -472,7 +475,10 @@ mod tests {
         assert_eq!(app.query, "hello");
         assert_eq!(app.cursor_pos, 5);
         assert!(!app.zoxide_initial_visible, "query present → zoxide hidden");
-        assert!(app.zoxide_cache.is_empty(), "query present → zoxide is not loaded");
+        assert!(
+            app.zoxide_cache.is_empty(),
+            "query present → zoxide is not loaded"
+        );
     }
 
     // ── Mode switching ──────────────────────────────────────────
@@ -544,7 +550,10 @@ mod tests {
 
         app.switch_mode(); // Find → Search
         app.switch_mode(); // Search → Grep
-        assert!(!app.show_winhidden, "winhidden should be auto-disabled in grep");
+        assert!(
+            !app.show_winhidden,
+            "winhidden should be auto-disabled in grep"
+        );
         cleanup(&root);
     }
 
@@ -559,7 +568,10 @@ mod tests {
         app.search.cancel = Some(Arc::clone(&cancel));
 
         app.switch_mode();
-        assert!(cancel.load(std::sync::atomic::Ordering::Relaxed), "search should be cancelled");
+        assert!(
+            cancel.load(std::sync::atomic::Ordering::Relaxed),
+            "search should be cancelled"
+        );
         cleanup(&root);
     }
 
@@ -583,8 +595,14 @@ mod tests {
 
         app.switch_mode();
         assert!(!app.search.find_cache_loaded, "cache should be invalidated");
-        assert!(app.search.find_cache.is_empty(), "cache entries should be cleared");
-        assert!(app.search.generation > gen_before, "generation should increment");
+        assert!(
+            app.search.find_cache.is_empty(),
+            "cache entries should be cleared"
+        );
+        assert!(
+            app.search.generation > gen_before,
+            "generation should increment"
+        );
         cleanup(&root);
     }
 

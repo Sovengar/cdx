@@ -16,10 +16,14 @@ pub fn icon_for_item(item: &DirEntryItem) -> &'static str {
 
 pub fn style_for_item(item: &DirEntryItem) -> Style {
     if item.is_zoxide {
-        return Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD);
+        return Style::default()
+            .fg(Color::Yellow)
+            .add_modifier(Modifier::BOLD);
     }
     if item.is_dir {
-        return Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD);
+        return Style::default()
+            .fg(Color::Cyan)
+            .add_modifier(Modifier::BOLD);
     }
     style_for_extension(&item.display)
 }

@@ -9,7 +9,9 @@ pub fn merge_with_dirs(
     limit: usize,
 ) -> Vec<DirEntryItem> {
     let home = dirs::home_dir();
-    let home_str = home.as_ref().map(|h| h.to_string_lossy().replace('\\', "/"));
+    let home_str = home
+        .as_ref()
+        .map(|h| h.to_string_lossy().replace('\\', "/"));
     let home_lower = home_str.as_ref().map(|s| s.to_lowercase());
     let mut zoxide_items: Vec<DirEntryItem> = Vec::new();
 
@@ -98,7 +100,10 @@ mod tests {
         let current = home();
         let cache = vec![make_zoxide_item(&current.to_string_lossy())];
         let result = merge_with_dirs(&cache, vec![], &current, 5);
-        assert!(result.is_empty(), "current dir should be excluded from zoxide");
+        assert!(
+            result.is_empty(),
+            "current dir should be excluded from zoxide"
+        );
     }
 
     #[test]

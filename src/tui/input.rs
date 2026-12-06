@@ -15,8 +15,12 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
     match (app.focus, key.code) {
         (Focus::List, KeyCode::Up) => app.list_nav_up(),
         (Focus::List, KeyCode::Down) => app.list_nav_down(),
-        (Focus::List, KeyCode::PageUp) => app.preview.scroll = app.preview.scroll.saturating_sub(10),
-        (Focus::List, KeyCode::PageDown) => app.preview.scroll = app.preview.scroll.saturating_add(10),
+        (Focus::List, KeyCode::PageUp) => {
+            app.preview.scroll = app.preview.scroll.saturating_sub(10)
+        }
+        (Focus::List, KeyCode::PageDown) => {
+            app.preview.scroll = app.preview.scroll.saturating_add(10)
+        }
         (Focus::List, KeyCode::Enter) => app.handle_enter(),
         (Focus::List, _) => handle_list_key(app, key),
         (Focus::Preview, _) => handle_preview_key(app, key),
@@ -25,26 +29,24 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
 
 fn handle_popup_key(app: &mut App, key: KeyEvent) {
     match app.popup {
-        Some(Popup::ToolSelector) => {
-            match key.code {
-                KeyCode::Up | KeyCode::Char('k') if app.popup_index > 0 => {
-                    app.popup_index -= 1;
-                }
-                KeyCode::Down | KeyCode::Char('j') => {
-                    let tool_count = crate::config::get().tool_selector.len();
-                    if tool_count > 0 && app.popup_index < tool_count - 1 {
-                        app.popup_index += 1;
-                    }
-                }
-                KeyCode::Enter => {
-                    app.execute_tool_from_popup();
-                }
-                KeyCode::Esc | KeyCode::Char('q') => {
-                    app.popup = None;
-                }
-                _ => {}
+        Some(Popup::ToolSelector) => match key.code {
+            KeyCode::Up | KeyCode::Char('k') if app.popup_index > 0 => {
+                app.popup_index -= 1;
             }
-        }
+            KeyCode::Down | KeyCode::Char('j') => {
+                let tool_count = crate::config::get().tool_selector.len();
+                if tool_count > 0 && app.popup_index < tool_count - 1 {
+                    app.popup_index += 1;
+                }
+            }
+            KeyCode::Enter => {
+                app.execute_tool_from_popup();
+            }
+            KeyCode::Esc | KeyCode::Char('q') => {
+                app.popup = None;
+            }
+            _ => {}
+        },
         None => {}
     }
 }
@@ -109,8 +111,8 @@ fn handle_list_key(app: &mut App, key: KeyEvent) {
             app.cursor_pos -= 1;
         }
         KeyCode::Right => {
-            let has_preview = !app.preview.text.lines.is_empty()
-                || !app.preview.contents.lines.is_empty();
+            let has_preview =
+                !app.preview.text.lines.is_empty() || !app.preview.contents.lines.is_empty();
             if has_preview {
                 app.focus = Focus::Preview;
             } else if app.cursor_pos < app.query.len() {

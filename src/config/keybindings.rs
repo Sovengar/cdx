@@ -1,4 +1,4 @@
-use crossterm::event::{KeyCode, KeyModifiers, KeyEvent};
+use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 #[derive(serde::Serialize, serde::Deserialize)]
 pub(crate) struct KeybindingsRaw {
@@ -18,13 +18,27 @@ pub(crate) struct KeybindingsRaw {
     pub(crate) go_home: String,
 }
 
-fn default_k_quit() -> String { "ctrl+c".into() }
-fn default_k_toggle_dotfiles() -> String { "ctrl+h".into() }
-fn default_k_toggle_winhidden() -> String { "ctrl+w".into() }
-fn default_k_open_settings() -> String { "ctrl+e".into() }
-fn default_k_switch_mode() -> String { "tab".into() }
-fn default_k_open_explorer() -> String { "ctrl+o".into() }
-fn default_k_go_home() -> String { "".into() }
+fn default_k_quit() -> String {
+    "ctrl+c".into()
+}
+fn default_k_toggle_dotfiles() -> String {
+    "ctrl+h".into()
+}
+fn default_k_toggle_winhidden() -> String {
+    "ctrl+w".into()
+}
+fn default_k_open_settings() -> String {
+    "ctrl+e".into()
+}
+fn default_k_switch_mode() -> String {
+    "tab".into()
+}
+fn default_k_open_explorer() -> String {
+    "ctrl+o".into()
+}
+fn default_k_go_home() -> String {
+    "".into()
+}
 
 impl Default for KeybindingsRaw {
     fn default() -> Self {
@@ -63,7 +77,7 @@ impl Keybindings {
                 if key.code == self.$name.code && key.modifiers == self.$name.modifiers {
                     return Some(stringify!($name));
                 }
-            }
+            };
         }
         check!(quit);
         check!(toggle_dotfiles);

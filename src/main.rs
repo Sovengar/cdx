@@ -1,10 +1,10 @@
 mod cli;
 mod config;
-mod tui;
-mod walker;
 mod preview;
 mod search;
+mod tui;
 mod ui;
+mod walker;
 mod zoxide;
 
 use std::path::Path;

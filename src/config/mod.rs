@@ -15,10 +15,22 @@ pub struct ToolEntry {
 
 fn default_tool_selector() -> Vec<ToolEntry> {
     vec![
-        ToolEntry { name: "yazi".into(), command: "yazi".into() },
-        ToolEntry { name: "nvim".into(), command: "nvim".into() },
-        ToolEntry { name: "pi".into(), command: "pi".into() },
-        ToolEntry { name: "lazygit".into(), command: "lazygit".into() },
+        ToolEntry {
+            name: "yazi".into(),
+            command: "yazi".into(),
+        },
+        ToolEntry {
+            name: "nvim".into(),
+            command: "nvim".into(),
+        },
+        ToolEntry {
+            name: "pi".into(),
+            command: "pi".into(),
+        },
+        ToolEntry {
+            name: "lazygit".into(),
+            command: "lazygit".into(),
+        },
     ]
 }
 
@@ -58,21 +70,47 @@ struct ConfigRaw {
     tool_selector: Vec<ToolEntry>,
 }
 
-fn default_80() -> u16 { 80 }
-fn default_5() -> usize { 5 }
-fn default_6() -> usize { 6 }
-fn default_80_grep() -> u64 { 80 }
-fn default_50_find() -> u64 { 50 }
-fn default_priority_roots() -> Vec<String> { vec!["dev".into(), ".config".into()] }
+fn default_80() -> u16 {
+    80
+}
+fn default_5() -> usize {
+    5
+}
+fn default_6() -> usize {
+    6
+}
+fn default_80_grep() -> u64 {
+    80
+}
+fn default_50_find() -> u64 {
+    50
+}
+fn default_priority_roots() -> Vec<String> {
+    vec!["dev".into(), ".config".into()]
+}
 fn default_exclude_dirs() -> Vec<String> {
     vec![
-        "node_modules".into(), ".git".into(), ".cache".into(), "cache".into(),
-        "licenses".into(), "vendor".into(), "target".into(), "build".into(),
-        "dist".into(), "Modules".into(), "modules".into(), "lib".into(), "platform".into(),
+        "node_modules".into(),
+        ".git".into(),
+        ".cache".into(),
+        "cache".into(),
+        "licenses".into(),
+        "vendor".into(),
+        "target".into(),
+        "build".into(),
+        "dist".into(),
+        "Modules".into(),
+        "modules".into(),
+        "lib".into(),
+        "platform".into(),
     ]
 }
-fn default_exclude_win_dirs() -> Vec<String> { vec!["AppData".into(), "ProgramData".into()] }
-fn default_exclude_path_globs() -> Vec<String> { vec!["**/go/pkg/mod".into()] }
+fn default_exclude_win_dirs() -> Vec<String> {
+    vec!["AppData".into(), "ProgramData".into()]
+}
+fn default_exclude_path_globs() -> Vec<String> {
+    vec!["**/go/pkg/mod".into()]
+}
 
 pub struct Config {
     pub show_dotfiles: bool,
@@ -128,7 +166,11 @@ pub fn init() {
         Ok(content) => toml::from_str::<ConfigRaw>(&content)
             .map(Config::from)
             .unwrap_or_else(|e| {
-                eprintln!("[cdx] bad config at {}, using defaults: {}", cfg_path.display(), e);
+                eprintln!(
+                    "[cdx] bad config at {}, using defaults: {}",
+                    cfg_path.display(),
+                    e
+                );
                 ConfigRaw::default().into()
             }),
         Err(_) => {
@@ -171,7 +213,9 @@ impl Default for ConfigRaw {
 }
 
 pub fn get() -> &'static Config {
-    CONFIG.get().expect("config not initialized — call config::init() first")
+    CONFIG
+        .get()
+        .expect("config not initialized — call config::init() first")
 }
 
 #[cfg(test)]
@@ -243,7 +287,10 @@ mod tests {
         assert!(kb.toggle_dotfiles.modifiers.contains(KeyModifiers::CONTROL));
 
         assert_eq!(kb.toggle_winhidden.code, KeyCode::Char('w'));
-        assert!(kb.toggle_winhidden.modifiers.contains(KeyModifiers::CONTROL));
+        assert!(kb
+            .toggle_winhidden
+            .modifiers
+            .contains(KeyModifiers::CONTROL));
 
         assert_eq!(kb.open_settings.code, KeyCode::Char('e'));
         assert!(kb.open_settings.modifiers.contains(KeyModifiers::CONTROL));

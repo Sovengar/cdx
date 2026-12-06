@@ -35,11 +35,7 @@ fn entry_filter(entry: &ignore::DirEntry, show_dotfiles: bool, show_winhidden: b
     entry.file_type().is_some_and(|ft| ft.is_dir())
 }
 
-pub fn list_dirs(
-    root: &Path,
-    show_dotfiles: bool,
-    show_winhidden: bool,
-) -> Vec<DirEntryItem> {
+pub fn list_dirs(root: &Path, show_dotfiles: bool, show_winhidden: bool) -> Vec<DirEntryItem> {
     let mut entries: Vec<DirEntryItem> = Vec::new();
     let Ok(dir_entries) = std::fs::read_dir(root) else {
         return entries;
@@ -74,11 +70,7 @@ pub fn list_dirs(
     entries
 }
 
-pub fn list_files(
-    root: &Path,
-    show_dotfiles: bool,
-    show_winhidden: bool,
-) -> Vec<DirEntryItem> {
+pub fn list_files(root: &Path, show_dotfiles: bool, show_winhidden: bool) -> Vec<DirEntryItem> {
     let mut builder = WalkBuilder::new(root);
     builder.max_depth(Some(config::get().max_secondary_depth));
     builder.hidden(!show_dotfiles);
@@ -91,12 +83,15 @@ pub fn list_files(
     builder
         .build()
         .filter_map(|r| r.ok())
-        .filter(|e| {
-            e.path() != root && e.file_type().is_some_and(|ft| ft.is_file())
-        })
+        .filter(|e| e.path() != root && e.file_type().is_some_and(|ft| ft.is_file()))
         .map(|e| DirEntryItem {
             display: e.file_name().to_string_lossy().to_string(),
-            rel_path: e.path().strip_prefix(root).unwrap().to_string_lossy().to_string(),
+            rel_path: e
+                .path()
+                .strip_prefix(root)
+                .unwrap()
+                .to_string_lossy()
+                .to_string(),
             full_path: e.path().to_path_buf(),
             is_zoxide: false,
             is_dir: false,
@@ -197,7 +192,10 @@ mod tests {
         let entries = list_dirs(&root, true, true);
         let names: Vec<&str> = entries.iter().map(|e| e.display.as_str()).collect();
 
-        assert!(!names.contains(&"node_modules"), "node_modules should be excluded");
+        assert!(
+            !names.contains(&"node_modules"),
+            "node_modules should be excluded"
+        );
         assert!(!names.contains(&".git"), ".git should be excluded");
         assert!(names.contains(&"projects"), "projects should be present");
         cleanup(&root);
@@ -213,12 +211,18 @@ mod tests {
 
         let entries = list_dirs(&root, false, true);
         let names: Vec<&str> = entries.iter().map(|e| e.display.as_str()).collect();
-        assert!(!names.contains(&".config"), ".config hidden when show_dotfiles=false");
+        assert!(
+            !names.contains(&".config"),
+            ".config hidden when show_dotfiles=false"
+        );
         assert!(names.contains(&"visible"));
 
         let entries = list_dirs(&root, true, true);
         let names: Vec<&str> = entries.iter().map(|e| e.display.as_str()).collect();
-        assert!(names.contains(&".config"), ".config shown when show_dotfiles=true");
+        assert!(
+            names.contains(&".config"),
+            ".config shown when show_dotfiles=true"
+        );
         cleanup(&root);
     }
 
@@ -284,7 +288,10 @@ mod tests {
         fs::write(root.join("subdir").join("nested.rs"), "code").unwrap();
 
         let entries = list_files(&root, true, true);
-        assert!(entries.iter().all(|e| !e.is_dir), "list_files should only return files");
+        assert!(
+            entries.iter().all(|e| !e.is_dir),
+            "list_files should only return files"
+        );
         assert!(entries.iter().any(|e| e.display == "file.txt"));
         assert!(entries.iter().any(|e| e.display == "nested.rs"));
         cleanup(&root);
@@ -366,7 +373,10 @@ mod tests {
         let cancel = AtomicBool::new(false);
         let entries = recursive_dir_search(&root, true, true, &cancel);
         let displays: Vec<&str> = entries.iter().map(|e| e.display.as_str()).collect();
-        assert!(!displays.iter().any(|d| d.starts_with("target")), "target should be excluded");
+        assert!(
+            !displays.iter().any(|d| d.starts_with("target")),
+            "target should be excluded"
+        );
         assert!(displays.contains(&"src"));
         cleanup(&root);
     }

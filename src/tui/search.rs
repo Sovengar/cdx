@@ -59,9 +59,8 @@ impl SearchState {
         if query.is_empty() {
             self.find_deadline = None;
         } else {
-            self.find_deadline = Some(
-                Instant::now() + Duration::from_millis(self.find_debounce_ms),
-            );
+            self.find_deadline =
+                Some(Instant::now() + Duration::from_millis(self.find_debounce_ms));
         }
     }
 
@@ -77,12 +76,7 @@ impl SearchState {
             .unwrap_or(base)
     }
 
-    pub fn spawn_search(
-        &mut self,
-        root: PathBuf,
-        show_dotfiles: bool,
-        show_winhidden: bool,
-    ) {
+    pub fn spawn_search(&mut self, root: PathBuf, show_dotfiles: bool, show_winhidden: bool) {
         let generation = self.generation;
         let cancel = Arc::new(AtomicBool::new(false));
         let worker_cancel = Arc::clone(&cancel);
@@ -106,11 +100,7 @@ impl SearchState {
         });
     }
 
-    pub fn receive_results(
-        &mut self,
-        current_dir: &PathBuf,
-        query: &str,
-    ) -> bool {
+    pub fn receive_results(&mut self, current_dir: &PathBuf, query: &str) -> bool {
         while let Ok(result) = self.rx.try_recv() {
             if query.is_empty()
                 || result.generation != self.generation
@@ -261,11 +251,14 @@ mod tests {
         let root = PathBuf::from("/test");
 
         // Send results with generation 0, but set state to generation 1
-        state.tx.send(SearchResult {
-            generation: 0,
-            root: root.clone(),
-            entries: vec![],
-        }).unwrap();
+        state
+            .tx
+            .send(SearchResult {
+                generation: 0,
+                root: root.clone(),
+                entries: vec![],
+            })
+            .unwrap();
         state.generation = 1;
 
         let received = state.receive_results(&root, "query");
@@ -277,11 +270,14 @@ mod tests {
     fn test_receive_results_wrong_root_ignored() {
         let mut state = SearchState::new(50);
 
-        state.tx.send(SearchResult {
-            generation: 0,
-            root: PathBuf::from("/other"),
-            entries: vec![],
-        }).unwrap();
+        state
+            .tx
+            .send(SearchResult {
+                generation: 0,
+                root: PathBuf::from("/other"),
+                entries: vec![],
+            })
+            .unwrap();
 
         let received = state.receive_results(&PathBuf::from("/test"), "query");
         assert!(!received);
@@ -291,11 +287,14 @@ mod tests {
     fn test_receive_results_empty_query_ignored() {
         let mut state = SearchState::new(50);
 
-        state.tx.send(SearchResult {
-            generation: 0,
-            root: PathBuf::from("/test"),
-            entries: vec![],
-        }).unwrap();
+        state
+            .tx
+            .send(SearchResult {
+                generation: 0,
+                root: PathBuf::from("/test"),
+                entries: vec![],
+            })
+            .unwrap();
 
         let received = state.receive_results(&PathBuf::from("/test"), "");
         assert!(!received);
@@ -306,17 +305,20 @@ mod tests {
         let mut state = SearchState::new(50);
         let root = PathBuf::from("/test");
 
-        state.tx.send(SearchResult {
-            generation: 0,
-            root: root.clone(),
-            entries: vec![DirEntryItem {
-                display: "found".into(),
-                rel_path: "found".into(),
-                full_path: PathBuf::from("/test/found"),
-                is_zoxide: false,
-                is_dir: true,
-            }],
-        }).unwrap();
+        state
+            .tx
+            .send(SearchResult {
+                generation: 0,
+                root: root.clone(),
+                entries: vec![DirEntryItem {
+                    display: "found".into(),
+                    rel_path: "found".into(),
+                    full_path: PathBuf::from("/test/found"),
+                    is_zoxide: false,
+                    is_dir: true,
+                }],
+            })
+            .unwrap();
 
         let received = state.receive_results(&root, "query");
         assert!(received);

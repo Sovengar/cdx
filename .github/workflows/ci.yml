@@ -49,14 +49,36 @@ jobs:
         uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de # v1
         with:
           toolchain: stable
-          components: clippy
+          components: clippy,rustfmt
       - name: Cache cargo
         uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      # Formatting first: no compile, no network. A rustfmt break is named before
+      # clippy can fail for an unrelated reason.
+      - name: Format check
+        run: make fmt-check
       # Warnings are errors: the gate must not silently accumulate lint debt.
-      # `cargo fmt --check` is deliberately NOT part of the gate yet (an
-      # available future add-on, mirroring vroom's single-linter choice).
       - name: Lint
         run: make lint
+
+  # Dependency advisories. Needs the network (the advisory database), so it is its own
+  # job and NOT a required check: an outage must not block every PR.
+  Vuln:
+    name: Vuln
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de # v1
+        with:
+          toolchain: stable
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      - name: Install cargo-audit
+        run: cargo install cargo-audit --locked
+      - name: Audit
+        run: make audit
 
   Test:
     name: Test
