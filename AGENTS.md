@@ -30,14 +30,20 @@ working on cdx; a feature absent from it does not exist for them.
 
 CI lives in `.github/workflows/ci.yml` and runs on **every PR** and **every push
 to `master`** (no `paths` filters: a skipped workflow leaves the required checks
-pending forever and deadlocks every PR). Three jobs:
+pending forever and deadlocks every PR). Four jobs:
 
 - **`Build`**: `make build` → `cargo build --locked --all-targets`.
-- **`Lint`**: `make lint` → `cargo clippy --locked --all-targets -- -D warnings` (warnings are errors).
+- **`Lint`**: `make fmt-check` → `cargo fmt --all -- --check`, then `make lint` →
+  `cargo clippy --locked --all-targets -- -D warnings` (warnings are errors).
+  Formatting is its own step so a rustfmt break is named before clippy can fail for an
+  unrelated reason.
+- **`Vuln`**: `make audit` → `cargo audit --deny warnings`. **Not a required check**: it
+  needs the advisory database over the network.
 - **`Test`**: `make test` → `cargo test --locked`.
 
 The commands live in the root `Makefile`, and CI invokes those same targets, so
-the local gate (`make check` = build → lint → test) and the CI gate are identical
+the local gate (`make check` = fmt-check → build → lint → audit → test, so
+`make audit` needs `cargo install cargo-audit --locked` once) and the CI gate are identical
 by construction.
 
 `--locked` is intentional: a `Cargo.lock` that drifts from `Cargo.toml` fails
